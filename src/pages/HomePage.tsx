@@ -51,16 +51,18 @@ export const HomePage: React.FC<HomePageProps> = ({
   ];
   const [currentSlide, setCurrentSlide] = useState(0);
 
+  // Clean category labels without duplicate emoji + text overlays
   const discoveryCategories = [
-    { name: 'Mountains', icon: '⛰️', image: 'https://res.cloudinary.com/dw1ohipim/image/upload/f_auto,q_auto,w_1600/v1789936924/luss2axnhw8imchwkjnx.jpg' },
-    { name: 'History', icon: '🏛️', image: 'https://res.cloudinary.com/dw1ohipim/image/upload/f_auto,q_auto,w_1600/v1789847792/nf8qzfajx1mucoyykiip.jpg' },
-    { name: 'Wildlife', icon: '🦁', image: 'https://res.cloudinary.com/dw1ohipim/image/upload/f_auto,q_auto,w_1600/v1789937912/irewwcnxjwy2utnuxqqi.avif' },
-    { name: 'Culture', icon: '🏺', image: 'https://res.cloudinary.com/dw1ohipim/image/upload/f_auto,q_auto,w_1600/v1789937754/ctzbwpnlytehkv6zznb5.jpg' }
+    { name: 'Mountains', image: 'https://res.cloudinary.com/dw1ohipim/image/upload/f_auto,q_auto,w_1600/v1789936924/luss2axnhw8imchwkjnx.jpg' },
+    { name: 'History', image: 'https://res.cloudinary.com/dw1ohipim/image/upload/f_auto,q_auto,w_1600/v1789847792/nf8qzfajx1mucoyykiip.jpg' },
+    { name: 'Wildlife', image: 'https://res.cloudinary.com/dw1ohipim/image/upload/f_auto,q_auto,w_1600/v1789937912/irewwcnxjwy2utnuxqqi.avif' },
+    { name: 'Culture', image: 'https://res.cloudinary.com/dw1ohipim/image/upload/f_auto,q_auto,w_1600/v1789937754/ctzbwpnlytehkv6zznb5.jpg' }
   ];
 
+  // Distinct visual story labels (avoids repeating 'ANCIENT HISTORY' and 'WILD LANDSCAPES')
   const visualStory = [
-    { title: 'ANCIENT HISTORY', image: 'https://res.cloudinary.com/dw1ohipim/image/upload/f_auto,q_auto,w_1600/v1789938241/n79pjzdjboazxhpumypb.jpg' },
-    { title: 'WILD LANDSCAPES', image: 'https://res.cloudinary.com/dw1ohipim/image/upload/f_auto,q_auto,w_1600/v1789938293/eafsz4kczfgeihwegsmr.jpg' }
+    { title: 'SACRED HERITAGE', image: 'https://res.cloudinary.com/dw1ohipim/image/upload/f_auto,q_auto,w_1600/v1789938241/n79pjzdjboazxhpumypb.jpg' },
+    { title: 'HIGHLAND FRONTIERS', image: 'https://res.cloudinary.com/dw1ohipim/image/upload/f_auto,q_auto,w_1600/v1789938293/eafsz4kczfgeihwegsmr.jpg' }
   ];
 
   const benefits = [
@@ -161,9 +163,8 @@ export const HomePage: React.FC<HomePageProps> = ({
             <div key={idx} className="group relative h-56 md:h-80 overflow-hidden cursor-pointer scroll-reveal opacity-0 translate-y-12 transition-all duration-1000 rounded-xl" style={{ transitionDelay: `${idx * 100}ms` }}>
               <img src={cat.image} alt={cat.name} loading="lazy" className="w-full h-full object-cover transition-transform duration-[1.5s] group-hover:scale-110" />
               <div className="absolute inset-0 bg-black/40 group-hover:bg-black/20 transition-colors duration-500" />
-              <div className="absolute inset-0 flex flex-col items-center justify-center text-white">
-                <span className="text-4xl mb-4 transform group-hover:-translate-y-2 transition-transform duration-500">{cat.icon}</span>
-                <span className="text-sm font-bold tracking-widest uppercase">{cat.name}</span>
+              <div className="absolute inset-0 flex items-center justify-center text-white px-4 text-center">
+                <span className="text-sm md:text-base font-bold tracking-widest uppercase">{cat.name}</span>
               </div>
             </div>
           ))}
