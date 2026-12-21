@@ -160,7 +160,7 @@ Your journey ends around Lake Tana and Bahir Dar, where ancient monasteries and 
       {
         day: 14,
         title: 'Departure',
-        description: 'Transfer to Bole International Airport for your onward international flight with unforgettable memories of the ancient path.',
+        description: 'Transfer to Bole International Airport for your onward international flight with unforgettable memories of your GORA journey.',
         location: 'Addis Ababa',
         meals: 'Breakfast',
         accommodation: 'Day room / Airport transfer'

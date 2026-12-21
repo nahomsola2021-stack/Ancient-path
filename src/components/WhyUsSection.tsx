@@ -42,7 +42,7 @@ export const WhyUsSection = ({ onPlanJourney }: WhyUsSectionProps) => {
 
             <div className="space-y-4 text-sm sm:text-base text-[#252525]/85 leading-relaxed font-light">
               <p className="font-serif text-xl text-[#B85C38] italic font-normal">
-                “Ancient Path was born from a simple idea: Ethiopia deserves to be experienced beyond the usual itinerary.”
+                “GORA was born from a simple idea: Ethiopia deserves to be experienced beyond the usual itinerary.”
               </p>
               <p>
                 Ethiopia has an extraordinary story to tell. It is one of Africa’s most historically rich and culturally diverse countries, yet no single checklist can capture everything that makes it special.
@@ -88,7 +88,7 @@ export const WhyUsSection = ({ onPlanJourney }: WhyUsSectionProps) => {
 
         </div>
 
-        {/* Why Ancient Path Pillars */}
+        {/* Why GORA Pillars */}
         <div className="mb-20">
           <div className="text-center max-w-2xl mx-auto mb-12">
             <span className="text-[10px] uppercase tracking-widest text-[#B85C38] font-bold block mb-2">

@@ -236,7 +236,7 @@ export function Dashboard() {
                 <Compass className="text-white w-6 h-6" />
               </div>
               <div>
-                <span className="text-xl font-black text-white leading-none block mb-0.5">Ancient Path</span>
+                <span className="text-xl font-black text-white leading-none block mb-0.5">GORA Ethiopia</span>
                 <span className="text-[10px] font-bold text-emerald-400 tracking-widest uppercase">Workspace</span>
               </div>
             </div>
@@ -322,7 +322,7 @@ export function Dashboard() {
                 <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
                   <div>
                     <h1 className="text-3xl lg:text-4xl font-black text-[#1A2E26] tracking-tight">Dashboard Overview</h1>
-                    <p className="text-emerald-900/60 mt-2 font-medium text-sm lg:text-base">Real-time statistics and activity for Ancient Path Ethiopia.</p>
+                    <p className="text-emerald-900/60 mt-2 font-medium text-sm lg:text-base">Real-time statistics and activity for GORA Ethiopia.</p>
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-6">

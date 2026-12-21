@@ -75,7 +75,7 @@ export const JournalPage: React.FC = () => {
         <div className="max-w-[1400px] mx-auto px-4 md:px-8 relative z-10 w-full pt-20">
           <Breadcrumbs items={[{ label: 'Travel Journal' }]} className="mb-8 text-white/70" />
           <span className="text-xs font-bold uppercase tracking-[0.3em] text-[#E8D8BD] block mb-4 drop-shadow-md">DISPATCHES & ESSAYS FROM ETHIOPIA</span>
-          <h1 className="font-serif text-5xl md:text-7xl font-normal text-white tracking-tight leading-none mb-6 drop-shadow-lg">The Ancient Path Journal</h1>
+          <h1 className="font-serif text-5xl md:text-7xl font-normal text-white tracking-tight leading-none mb-6 drop-shadow-lg">The GORA Journal</h1>
           <p className="text-lg md:text-xl text-white/90 font-light max-w-2xl drop-shadow-md">Stories, cultural histories, culinary deep-dives, and field notes penned by our Ethiopian expedition leads, naturalists, and local historians.</p>
         </div>
       </section>

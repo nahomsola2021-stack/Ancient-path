@@ -1,12 +1,11 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import React, { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { collection, onSnapshot, query, orderBy, limit } from 'firebase/firestore';
 import { db } from '../config/firebase';
-import { 
-  ArrowRight, MapPin, Compass, Star, ChevronLeft, ChevronRight, Loader2
-} from 'lucide-react';
 import { TourPackage } from '../types';
 import { SEO } from '../components/SEO';
+
+// Brand: forest #15422C, terracotta #B24A22, gold #D97706, off-white #FBF9F4
 
 interface HomePageProps {
   onPlanWithTour: (tour: TourPackage) => void;
@@ -16,320 +15,304 @@ interface HomePageProps {
   onOpenBooking: () => void;
 }
 
-export const HomePage: React.FC<HomePageProps> = ({
-  onPlanWithTour,
-  savedTourIds,
-  onToggleSaveTour,
-  onSelectTourModal,
-  onOpenBooking
-}) => {
-  const navigate = useNavigate();
-  const pageRef = useRef<HTMLDivElement>(null);
-  
-  const [featuredTours, setFeaturedTours] = useState<any[]>([]);
-  const [featuredDestinations, setFeaturedDestinations] = useState<any[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+const CDN = 'https://res.cloudinary.com/dw1ohipim/image/upload/f_auto,q_auto,w_1600/';
+
+const values = [
+  ['Welcome', 'Every journey begins with a genuine welcome and the feeling that you belong.'],
+  ['Connection', 'We create opportunities to meet people, share stories and understand local life.'],
+  ['Discovery', 'We look beyond familiar routes to reveal the character, diversity and depth of Ethiopia.'],
+  ['Hospitality', 'We carry forward a living tradition of generosity, care and thoughtful service.'],
+];
+
+// Swap in your own coffee, Lalibela and gelada photos here
+const launchCards = [
+  { title: 'The Art of Hospitality', caption: 'The Art of Ethiopian Hospitality • Traditional Coffee Experience', image: 'v1789937754/ctzbwpnlytehkv6zznb5.jpg' },
+  { title: 'Ancient Heritage', caption: 'Ancient Wonders • Discover Lalibela', image: 'v1789847792/nf8qzfajx1mucoyykiip.jpg' },
+  { title: 'Wildlife & Wilderness', caption: 'Untamed Beauty • Simien Mountains Wildlife Safari', image: 'v1789937912/irewwcnxjwy2utnuxqqi.avif' },
+];
+
+const heroSlides = [
+  {
+    image: 'https://res.cloudinary.com/dw1ohipim/image/upload/f_auto,q_auto,w_2000/v1789938018/mhnlbosuyl5sfwq5r8jb.jpg',
+    alt: 'Ethiopian highland landscape',
+  },
+  {
+    image: 'https://res.cloudinary.com/dw1ohipim/image/upload/f_auto,q_auto,w_2000/v1787132831/bkck551eiil1tnfsdvkn.webp',
+    alt: 'Historic rock-hewn churches in Lalibela',
+  },
+  {
+    image: 'https://res.cloudinary.com/dw1ohipim/image/upload/f_auto,q_auto,w_2000/v1784044758/hu0fmtskwk5bkljeuvck.jpg',
+    alt: 'The dramatic Simien Mountains',
+  },
+  {
+    image: 'https://res.cloudinary.com/dw1ohipim/image/upload/f_auto,q_auto,w_2000/v1785762596/at38awk2jml8g4legvyy.webp',
+    alt: 'Cultural landscapes of the Omo Valley',
+  },
+];
+
+const wrap = 'max-w-[1280px] mx-auto px-5 md:px-10';
+const h2 = 'text-4xl md:text-6xl leading-[1.1] tracking-tight';
+const btn = 'inline-flex justify-center items-center min-h-[52px] px-8 rounded-full font-semibold transition-colors';
+
+const Lockup = ({ className = '' }) => (
+  <div className={`text-center ${className}`}>
+    <img
+      src="/gora-logo.png"
+      alt="GORA Ethiopia Travel & Experiences"
+      className="w-full h-auto object-contain"
+      loading="eager"
+    />
+  </div>
+);
+
+// Framed launch-post card: green mat, gold keyline, logo tab, caption
+const Frame = ({ src, children }: { src?: string; children: React.ReactNode }) => (
+  <div className="h-full bg-[#15422C] p-3 md:p-4 text-white text-center">
+    <div className="relative border border-[#D97706]/70 p-2">
+      <div className="aspect-square overflow-hidden bg-[#0F3320]">
+        {src && <img src={src} alt="" loading="lazy" className="w-full h-full object-cover motion-safe:transition-transform duration-700 group-hover:scale-105" />}
+      </div>
+      <div className="absolute top-2 left-1/2 -translate-x-1/2 w-28 rounded-b-xl bg-[#15422C] px-3 pb-2">
+        <img src="/gora-logo.png" alt="GORA Ethiopia" className="w-full h-auto object-contain" loading="lazy" />
+      </div>
+    </div>
+    <div className="pt-4 pb-1">{children}</div>
+  </div>
+);
+
+// Live Firestore list, newest first. null = still loading
+function useLatest(name: string, count: number) {
+  const [items, setItems] = useState<any[] | null>(null);
+  useEffect(
+    () =>
+      onSnapshot(
+        query(collection(db, name), orderBy('createdAt', 'desc'), limit(count)),
+        (snap) => setItems(snap.docs.map((d) => ({ ...d.data(), id: d.id }))),
+        () => setItems([])
+      ),
+    [name, count]
+  );
+  return items;
+}
+
+const Placeholder = ({ items, empty }: { items: any[] | null; empty: string }) =>
+  items?.length ? null : (
+    <p role="status" className="py-12 text-lg opacity-70">{items ? empty : 'Loading…'}</p>
+  );
+
+export const HomePage: React.FC<HomePageProps> = ({ onOpenBooking }) => {
+  const tours = useLatest('tours', 4);
+  const destinations = useLatest('destinations', 5);
+  const [activeHeroSlide, setActiveHeroSlide] = useState(0);
 
   useEffect(() => {
-    const qTours = query(collection(db, 'tours'), orderBy('createdAt', 'desc'), limit(4));
-    const unsubTours = onSnapshot(qTours, (snap) => setFeaturedTours(snap.docs.map(doc => ({ ...doc.data(), id: doc.id }))));
+    const timer = window.setInterval(() => {
+      setActiveHeroSlide((current) => (current + 1) % heroSlides.length);
+    }, 7000);
 
-    const qDest = query(collection(db, 'destinations'), orderBy('createdAt', 'desc'), limit(5));
-    const unsubDest = onSnapshot(qDest, (snap) => {
-      setFeaturedDestinations(snap.docs.map(doc => ({ ...doc.data(), id: doc.id })));
-      setIsLoading(false);
-    });
-
-    return () => { unsubTours(); unsubDest(); };
+    return () => window.clearInterval(timer);
   }, []);
 
-  // NATURAL KEYWORD INJECTION in the Hero Slider
-  const heroSlides = [
-    { image: "https://res.cloudinary.com/dw1ohipim/image/upload/f_auto,q_auto,w_1600/v1789937596/ebenwalotmbgiqszetie.jpg", kicker: "THE NORTHERN CIRCUIT", title: "The Ancient Kingdoms", subtitle: "Discover the historic heart of Ethiopia through rock-hewn churches, royal castles, and dramatic mountain landscapes." },
-    { image: "https://res.cloudinary.com/dw1ohipim/image/upload/f_auto,q_auto,w_1600/v1789937854/qqoecq1zq0gh0ixocyrw.jpg", kicker: "THE OMO VALLEY", title: "Living Traditions", subtitle: "Immerse yourself in vibrant, untouched cultures on our premier African safari tours through the extraordinary tribal valleys of the south." },
-    { image: "https://res.cloudinary.com/dw1ohipim/image/upload/f_auto,q_auto,w_1600/v1789938018/mhnlbosuyl5sfwq5r8jb.jpg", kicker: "SIMIEN MOUNTAINS", title: "The Roof of Africa", subtitle: "Trek through breathtaking escarpments and encounter endemic high-altitude species found nowhere else on earth." }
-  ];
-  const [currentSlide, setCurrentSlide] = useState(0);
+  const showPreviousHeroSlide = () => {
+    setActiveHeroSlide((current) => (current - 1 + heroSlides.length) % heroSlides.length);
+  };
 
-  // Clean category labels without duplicate emoji + text overlays
-  const discoveryCategories = [
-    { name: 'Mountains', image: 'https://res.cloudinary.com/dw1ohipim/image/upload/f_auto,q_auto,w_1600/v1789936924/luss2axnhw8imchwkjnx.jpg' },
-    { name: 'History', image: 'https://res.cloudinary.com/dw1ohipim/image/upload/f_auto,q_auto,w_1600/v1789847792/nf8qzfajx1mucoyykiip.jpg' },
-    { name: 'Wildlife', image: 'https://res.cloudinary.com/dw1ohipim/image/upload/f_auto,q_auto,w_1600/v1789937912/irewwcnxjwy2utnuxqqi.avif' },
-    { name: 'Culture', image: 'https://res.cloudinary.com/dw1ohipim/image/upload/f_auto,q_auto,w_1600/v1789937754/ctzbwpnlytehkv6zznb5.jpg' }
-  ];
-
-  // Distinct visual story labels (avoids repeating 'ANCIENT HISTORY' and 'WILD LANDSCAPES')
-  const visualStory = [
-    { title: 'SACRED HERITAGE', image: 'https://res.cloudinary.com/dw1ohipim/image/upload/f_auto,q_auto,w_1600/v1789938241/n79pjzdjboazxhpumypb.jpg' },
-    { title: 'HIGHLAND FRONTIERS', image: 'https://res.cloudinary.com/dw1ohipim/image/upload/f_auto,q_auto,w_1600/v1789938293/eafsz4kczfgeihwegsmr.jpg' }
-  ];
-
-  const benefits = [
-    { title: 'LOCAL EXPERTS', subtitle: 'Born and raised in Ethiopia' },
-    { title: 'AUTHENTIC ROUTES', subtitle: 'Beyond the tourist trails' },
-    { title: 'PRIVATE JOURNEYS', subtitle: 'Your pace, your interests' },
-    { title: '24/7 SUPPORT', subtitle: 'Always here for you' }
-  ];
-
-  useEffect(() => {
-    const timer = setInterval(() => setCurrentSlide((p) => (p + 1) % heroSlides.length), 6000);
-    return () => clearInterval(timer);
-  }, [heroSlides.length]);
-
-  const nextSlide = () => setCurrentSlide((p) => (p + 1) % heroSlides.length);
-  const prevSlide = () => setCurrentSlide((p) => (p - 1 + heroSlides.length) % heroSlides.length);
-
-  useEffect(() => {
-    if (!pageRef.current || isLoading) return;
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('opacity-100', 'translate-y-0');
-          entry.target.classList.remove('opacity-0', 'translate-y-12');
-        }
-      });
-    }, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
-    
-    pageRef.current.querySelectorAll('.scroll-reveal').forEach((el) => observer.observe(el));
-    return () => observer.disconnect();
-  }, [isLoading]);
+  const showNextHeroSlide = () => {
+    setActiveHeroSlide((current) => (current + 1) % heroSlides.length);
+  };
 
   return (
-    <div ref={pageRef} className="min-h-screen bg-[#FDFBF7] text-[#1A1A1A] overflow-hidden font-sans">
-      <SEO 
-        title="Premier Ethiopian Travel Agency & Tours"
-        description="Experience the magic of the Horn of Africa with Ancient Path, a premier Ethiopian travel agency offering historical expeditions and breathtaking African safari tours."
-        keywords="ethiopian travel agency, african safari tours, ancient path ethiopia, ethiopia travel"
+    <div className="gora bg-[#FBF9F4] text-[#1C2B22] overflow-hidden">
+      <SEO
+        title="GORA Ethiopia | Travel & Experiences"
+        description="Discover Ethiopia through its people, places and traditions with GORA Travel & Experiences."
+        keywords="GORA Ethiopia, Ethiopia travel, Ethiopian tours, cultural journeys, wildlife safaris"
       />
-      
-      {/* 1. SLIDESHOW HERO SECTION */}
-      <section className="relative h-screen min-h-[700px] w-full flex items-center overflow-hidden bg-black -mt-16 lg:-mt-24">
-        {heroSlides.map((slide, idx) => (
-          <div key={idx} className={`absolute inset-0 z-0 transition-opacity duration-[1500ms] ease-in-out ${idx === currentSlide ? 'opacity-100' : 'opacity-0'}`}>
-            <img 
-              src={slide.image} 
-              alt={slide.title} 
-              loading={idx === 0 ? "eager" : "lazy"}
-              fetchPriority={idx === 0 ? "high" : "auto"}
-              className={`w-full h-full object-cover brightness-[0.65] ${idx === currentSlide ? 'animate-hero-zoom' : 'scale-100'}`} 
+
+      {/* Hero: cover banner */}
+      <section className="relative min-h-[max(100svh,960px)] lg:min-h-[max(115svh,900px)] flex items-center -mt-16 lg:-mt-24 bg-[#15422C] [perspective:1600px]">
+        {heroSlides.map((slide, index) => (
+          <img
+            key={slide.image}
+            src={slide.image}
+            alt={slide.alt}
+            fetchPriority={index === 0 ? 'high' : 'auto'}
+            className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-[1200ms] ease-in-out ${
+              index === activeHeroSlide ? 'opacity-100' : 'opacity-0'
+            }`}
+          />
+        ))}
+        <div className="absolute inset-0 bg-[#0C2418]/60" />
+        <div aria-hidden="true" className="door door-left" />
+        <div aria-hidden="true" className="door door-right" />
+        <div className={`${wrap} relative z-10 w-full pt-44 lg:pt-52 pb-24 text-[#FBF9F4] grid lg:grid-cols-[2fr_3fr] gap-10 lg:gap-0 items-center`}>
+          <Lockup className="w-64 lg:w-80 mx-auto" />
+          <div className="text-center lg:text-left lg:border-l lg:border-white/40 lg:pl-14">
+            <h1 className="text-4xl sm:text-6xl xl:text-7xl leading-[1.12]">Welcome Inside.<br />Explore Beyond.</h1>
+            <p className="mt-6 text-lg">Tailored Expeditions • Cultural Journeys • Wildlife Safaris</p>
+            <p className="mt-2 font-semibold">goraethiopia.com</p>
+            <div className="mt-8 flex flex-col sm:flex-row gap-3 justify-center lg:justify-start">
+              <button onClick={onOpenBooking} className={`${btn} bg-[#B24A22] hover:bg-[#933B19]`}>Plan your journey</button>
+              <Link to="/tours" className={`${btn} border border-white/70 hover:bg-white hover:text-[#15422C]`}>See our journeys</Link>
+            </div>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          onClick={showPreviousHeroSlide}
+          aria-label="Show previous hero image"
+          className="absolute z-20 left-4 md:left-8 bottom-8 w-11 h-11 rounded-full border border-white/60 bg-[#0C2418]/35 text-white text-xl backdrop-blur-sm hover:bg-white hover:text-[#15422C] transition-colors"
+        >
+          ‹
+        </button>
+        <button
+          type="button"
+          onClick={showNextHeroSlide}
+          aria-label="Show next hero image"
+          className="absolute z-20 right-4 md:right-8 bottom-8 w-11 h-11 rounded-full border border-white/60 bg-[#0C2418]/35 text-white text-xl backdrop-blur-sm hover:bg-white hover:text-[#15422C] transition-colors"
+        >
+          ›
+        </button>
+        <div className="absolute z-20 bottom-10 left-1/2 -translate-x-1/2 flex items-center gap-2" role="tablist" aria-label="Choose hero image">
+          {heroSlides.map((slide, index) => (
+            <button
+              key={slide.image}
+              type="button"
+              role="tab"
+              aria-label={`Show hero image ${index + 1}`}
+              aria-selected={index === activeHeroSlide}
+              onClick={() => setActiveHeroSlide(index)}
+              className={`h-1.5 rounded-full transition-all duration-300 ${
+                index === activeHeroSlide ? 'w-8 bg-[#D97706]' : 'w-3 bg-white/55 hover:bg-white'
+              }`}
             />
-            <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/40 to-transparent" />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
-          </div>
-        ))}
-        
-        <div className="relative z-10 w-full max-w-[1400px] mx-auto px-4 md:px-8 mt-32 md:mt-40">
-          <div key={currentSlide} className="max-w-3xl">
-            <span className="inline-block text-[10px] md:text-xs font-bold uppercase tracking-[0.3em] text-[#B85C38] mb-6 animate-slide-up" style={{ animationDelay: '0ms' }}>{heroSlides[currentSlide].kicker}</span>
-            <h1 className="text-5xl md:text-7xl lg:text-[5.5rem] font-serif text-white mb-8 tracking-tight leading-[1.05] drop-shadow-lg animate-slide-up" style={{ animationDelay: '150ms' }}>{heroSlides[currentSlide].title}</h1>
-            <p className="text-lg md:text-2xl text-gray-300 font-light leading-relaxed mb-12 max-w-2xl animate-slide-up" style={{ animationDelay: '300ms' }}>{heroSlides[currentSlide].subtitle}</p>
-            
-            <div className="flex flex-col sm:flex-row items-center gap-5 animate-slide-up" style={{ animationDelay: '450ms' }}>
-              <button onClick={() => navigate('/tours')} className="w-full sm:w-auto px-10 py-5 bg-white text-black text-xs font-bold tracking-widest uppercase hover:bg-gray-200 transition-colors shadow-2xl flex items-center justify-center gap-3 group">
-                <span>Explore Journeys</span><ArrowRight className="w-4 h-4 transform group-hover:translate-x-1 transition-transform" />
-              </button>
-              <button onClick={onOpenBooking} className="w-full sm:w-auto px-10 py-5 border border-white/50 text-white text-xs font-bold tracking-widest uppercase hover:bg-white hover:text-black transition-colors backdrop-blur-sm">
-                Book Your Expedition
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <div className="absolute bottom-10 left-0 w-full z-20">
-          <div className="max-w-[1400px] mx-auto px-4 md:px-8 flex flex-col md:flex-row md:items-end justify-between gap-6">
-            <div className="flex items-center gap-3">
-              <button onClick={prevSlide} aria-label="Previous slide" className="w-12 h-12 rounded-full border border-white/30 flex items-center justify-center text-white hover:bg-white hover:text-black transition-colors backdrop-blur-md"><ChevronLeft className="w-5 h-5" /></button>
-              <button onClick={nextSlide} aria-label="Next slide" className="w-12 h-12 rounded-full border border-white/30 flex items-center justify-center text-white hover:bg-white hover:text-black transition-colors backdrop-blur-md"><ChevronRight className="w-5 h-5" /></button>
-            </div>
-            <div className="flex items-center gap-6 w-full md:w-auto">
-              <span className="text-white font-serif text-lg">0{currentSlide + 1} <span className="text-white/40 text-sm mx-1">/</span> <span className="text-white/40 text-sm">0{heroSlides.length}</span></span>
-              <div className="h-[2px] w-48 bg-white/20 relative overflow-hidden flex-1 md:flex-none">
-                <div key={currentSlide} className="absolute top-0 left-0 h-full bg-[#B85C38] animate-progress-fill" />
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 2. QUICK DISCOVERY */}
-      <section className="py-24 px-4 md:px-8 max-w-[1400px] mx-auto">
-        <p className="text-center text-gray-500 max-w-2xl mx-auto mb-8 scroll-reveal opacity-0 translate-y-12 transition-all duration-1000">
-          As a dedicated <strong>Ethiopian travel agency</strong>, we craft authentic experiences that connect you deeply with the land and its people.
-        </p>
-        <h2 className="text-center text-xs font-bold tracking-[0.25em] text-[#B85C38] mb-16 uppercase scroll-reveal opacity-0 translate-y-12 transition-all duration-1000">Choose Your Experience</h2>
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-6 md:gap-8">
-          {discoveryCategories.map((cat, idx) => (
-            <div key={idx} className="group relative h-56 md:h-80 overflow-hidden cursor-pointer scroll-reveal opacity-0 translate-y-12 transition-all duration-1000 rounded-xl" style={{ transitionDelay: `${idx * 100}ms` }}>
-              <img src={cat.image} alt={cat.name} loading="lazy" className="w-full h-full object-cover transition-transform duration-[1.5s] group-hover:scale-110" />
-              <div className="absolute inset-0 bg-black/40 group-hover:bg-black/20 transition-colors duration-500" />
-              <div className="absolute inset-0 flex items-center justify-center text-white px-4 text-center">
-                <span className="text-sm md:text-base font-bold tracking-widest uppercase">{cat.name}</span>
-              </div>
-            </div>
           ))}
         </div>
       </section>
 
-      {/* 3. FEATURED DESTINATIONS */}
-      <section className="py-24 px-4 md:px-8 max-w-[1400px] mx-auto border-t border-gray-200">
-        <div className="mb-16 scroll-reveal opacity-0 translate-y-12 transition-all duration-1000">
-          <span className="text-xs font-bold tracking-[0.2em] text-[#B85C38] block mb-4 uppercase">Iconic Regions</span>
-          <h2 className="text-5xl md:text-6xl font-serif text-[#1A1A1A]">Places That Stay With You</h2>
-        </div>
-        
-        {isLoading ? (
-          <div className="flex flex-col items-center justify-center py-20 text-gray-400">
-            <Loader2 className="w-10 h-10 animate-spin text-[#B85C38] mb-4" />
-            <p className="text-sm font-bold uppercase tracking-widest">Loading Regions...</p>
+      {/* Now Open: story design */}
+      <section className="bg-[#15422C] text-[#FBF9F4] py-24 text-center">
+        <div className={`${wrap} grid lg:grid-cols-2 gap-14 items-center`}>
+          <div>
+            <svg viewBox="0 0 120 34" className="w-32 mx-auto" stroke="#B24A22" strokeWidth="3" aria-hidden="true"><path d="M60 26V4M40 28L28 12M80 28L92 12M26 32L8 24M94 32L112 24" /></svg>
+            <h2 className="mt-3 text-5xl md:text-7xl uppercase">Now Open</h2>
+            <svg viewBox="0 0 300 14" className="w-72 mx-auto" fill="none" stroke="#B24A22" strokeWidth="5" aria-hidden="true"><path d="M5 11Q150 0 295 7" /></svg>
+            <h3 className="mt-10 text-2xl md:text-3xl">Open the Door to Authentic<br />Ethiopian Journeys</h3>
+            <p className="mt-4">Cultural Tours • Wildlife Safaris • Heritage Expeditions</p>
+            <div className="mt-8 pt-8 border-t border-[#D97706]/60">
+              <button onClick={onOpenBooking} className={`${btn} border border-[#D97706] hover:bg-[#B24A22]`}>Book your journey →</button>
+            </div>
           </div>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-4 md:grid-rows-2 gap-6 h-auto md:h-[900px]">
-            {featuredDestinations.map((dest, idx) => {
-              const isLarge = idx === 0; 
-              return (
-                <div key={dest.id} onClick={() => navigate(`/destinations/${dest.id}`)} className={`group relative overflow-hidden cursor-pointer scroll-reveal opacity-0 translate-y-12 transition-all duration-1000 rounded-2xl ${isLarge ? 'md:col-span-2 md:row-span-2 h-[400px] md:h-full' : 'md:col-span-1 md:row-span-1 h-[300px] md:h-full'}`}>
-                  <img src={dest.image} alt={dest.name} loading="lazy" className="w-full h-full object-cover transition-transform duration-[2s] group-hover:scale-105" />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent opacity-80 group-hover:opacity-100 transition-opacity duration-700" />
-                  <div className="absolute bottom-8 left-8 right-8">
-                    <h3 className={`font-serif text-white ${isLarge ? 'text-5xl md:text-6xl' : 'text-3xl'} mb-3 transform translate-y-4 group-hover:translate-y-0 transition-transform duration-500`}>{dest.name}</h3>
-                    <div className="flex items-center text-[#B85C38] opacity-0 group-hover:opacity-100 transition-opacity duration-500 delay-100 text-xs font-bold tracking-widest uppercase">
-                      Explore Region <ArrowRight className="w-4 h-4 ml-2" />
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
+          <div className="relative py-4">
+            <div className="absolute inset-x-0 top-1/2 -translate-y-1/2 h-1/4 bg-[#B24A22]" />
+            <div className="relative max-w-md mx-auto bg-[#15422C] border border-[#D97706] p-3">
+              <img src={`${CDN}v1789936924/luss2axnhw8imchwkjnx.jpg`} alt="Ethiopian mountain view" loading="lazy" className="w-full aspect-square object-cover" />
+            </div>
           </div>
-        )}
-      </section>
-
-      {/* 4. FEATURED TOURS */}
-      <section className="py-32 bg-white px-4 md:px-8 border-t border-gray-200">
-        <div className="max-w-[1400px] mx-auto">
-          <div className="flex justify-between items-end mb-16 scroll-reveal opacity-0 translate-y-12 transition-all duration-1000">
-            <div>
-              <span className="text-xs font-bold tracking-[0.2em] text-[#B85C38] block mb-4 uppercase">Handpicked Itineraries</span>
-              <h2 className="text-5xl md:text-6xl font-serif text-[#1A1A1A]">Curated Journeys</h2>
-            </div>
-            <Link to="/tours" className="hidden md:flex items-center text-xs font-bold uppercase tracking-widest hover:text-[#B85C38] transition-colors border-b border-black pb-1 hover:border-[#B85C38]">
-              View All Tours <ArrowRight className="w-4 h-4 ml-2" />
-            </Link>
-          </div>
-
-          {isLoading ? (
-            <div className="flex flex-col items-center justify-center py-20 text-gray-400">
-              <Loader2 className="w-10 h-10 animate-spin text-[#B85C38] mb-4" />
-              <p className="text-sm font-bold uppercase tracking-widest">Loading Journeys...</p>
-            </div>
-          ) : featuredTours.length === 0 ? (
-            <div className="text-center py-20 bg-gray-50 rounded-2xl border border-dashed border-gray-300">
-              <p className="text-gray-500">No journeys available right now.</p>
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-12 lg:gap-16">
-              {featuredTours.map((tour) => (
-                <div key={tour.id} className="group cursor-pointer scroll-reveal opacity-0 translate-y-12 transition-all duration-1000" onClick={() => navigate(`/tours/${tour.id}`)}>
-                  <div className="relative h-[450px] overflow-hidden mb-8 rounded-2xl">
-                    <img src={tour.image || 'https://via.placeholder.com/600'} alt={tour.title} loading="lazy" className="w-full h-full object-cover transition-transform duration-[1.5s] group-hover:scale-105" />
-                    <div className="absolute top-6 left-6 bg-white px-4 py-2 text-[10px] font-bold uppercase tracking-widest shadow-lg rounded-sm">
-                      {tour.daysCount || 1} Days
-                    </div>
-                  </div>
-                  <div className="flex justify-between items-start pr-4">
-                    <div>
-                      <h3 className="font-serif text-3xl md:text-4xl mb-3 group-hover:text-[#B85C38] transition-colors line-clamp-1">{tour.title}</h3>
-                      <div className="flex items-center text-gray-500 text-xs font-bold tracking-widest uppercase">
-                        <MapPin className="w-4 h-4 mr-2 text-[#B85C38]" /> {tour.route || 'Ethiopia'}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-          
-          <Link to="/tours" className="md:hidden mt-12 flex items-center justify-center text-xs font-bold uppercase tracking-widest border border-black py-4 hover:bg-black hover:text-white transition-colors rounded-lg">
-            View All Tours
-          </Link>
         </div>
       </section>
 
-      {/* 5. VISUAL ETHIOPIA STORY */}
-      <section className="w-full bg-black">
-        {visualStory.map((story, idx) => (
-          <div key={idx} className="relative h-[70vh] md:h-[90vh] w-full flex items-center justify-center overflow-hidden">
-            <div className="absolute inset-0">
-              <img src={story.image} alt={story.title} loading="lazy" className="w-full h-full object-cover opacity-50" style={{ transform: 'translateZ(0)' }} />
-            </div>
-            <h2 className="relative z-10 text-5xl md:text-8xl font-serif text-white uppercase text-center scroll-reveal opacity-0 translate-y-12 transition-all duration-1000 drop-shadow-2xl px-4">{story.title}</h2>
-          </div>
-        ))}
-      </section>
-
-      {/* 6. WHY TRAVEL WITH US */}
-      <section className="py-24 bg-[#FDFBF7] px-4 md:px-8 border-b border-gray-200">
-        <div className="max-w-[1400px] mx-auto grid grid-cols-2 md:grid-cols-4 gap-12 md:gap-8">
-          {benefits.map((benefit, idx) => (
-            <div key={idx} className="text-center scroll-reveal opacity-0 translate-y-12 transition-all duration-1000" style={{ transitionDelay: `${idx * 150}ms` }}>
-              <Compass className="w-10 h-10 mx-auto mb-6 text-[#B85C38]" />
-              <h4 className="text-sm font-bold tracking-widest uppercase mb-2">{benefit.title}</h4>
-              <p className="text-gray-500 text-sm font-light">{benefit.subtitle}</p>
-            </div>
-          ))}
+      {/* Story */}
+      <section className={`${wrap} py-24 md:py-36 grid lg:grid-cols-12 gap-12`}>
+        <h2 className={`${h2} lg:col-span-5 text-[#15422C]`}>Hospitality is part of our heritage.</h2>
+        <div className="lg:col-span-6 lg:col-start-7 space-y-6 text-lg leading-relaxed">
+          <p>GORA draws inspiration from Ethiopia’s deep-rooted tradition of welcoming travelers and strangers with generosity, warmth and hospitality.</p>
+          <p>Along the traditional paths of Ethiopia, offering someone food, coffee, shelter or simply a place to rest was more than an act of kindness. It was a reflection of who we are.</p>
+          <p>At GORA, we believe this beautiful tradition deserves to live on in a modern world.</p>
+          <blockquote className="serif pt-8 border-t-2 border-[#D97706] text-2xl md:text-3xl leading-snug text-[#B24A22]">
+            “A traveler was never just passing through. There was always room to welcome them.”
+          </blockquote>
         </div>
       </section>
 
-      {/* 7. TRAVEL INSPIRATION */}
-      <section className="py-32 bg-white px-4 md:px-8">
-        <div className="max-w-[1400px] mx-auto">
-          <span className="text-xs font-bold tracking-[0.2em] text-[#B85C38] block mb-4 uppercase text-center scroll-reveal opacity-0 translate-y-12 transition-all duration-1000">Journal & Field Notes</span>
-          <h2 className="text-5xl md:text-6xl font-serif text-[#1A1A1A] mb-16 text-center scroll-reveal opacity-0 translate-y-12 transition-all duration-1000">Travel Inspiration</h2>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-10">
-            {[
-              { title: "7 DAYS IN NORTHERN ETHIOPIA", img: "https://res.cloudinary.com/dw1ohipim/image/upload/f_auto,q_auto,w_1600/v1789939440/osppvgvrh0q4v7tqsint.jpg" },
-              { title: "THE LAND OF THE SIMIEN", img: "https://res.cloudinary.com/dw1ohipim/image/upload/f_auto,q_auto,w_1600/v1789936924/luss2axnhw8imchwkjnx.jpg" },
-              { title: "DISCOVERING THE OMO VALLEY", img: "https://res.cloudinary.com/dw1ohipim/image/upload/f_auto,q_auto,w_1600/v1789842989/eqggz7yvayg8ufaacdju.avif" }
-            ].map((story, idx) => (
-              <div key={idx} className="group cursor-pointer scroll-reveal opacity-0 translate-y-12 transition-all duration-1000" style={{ transitionDelay: `${idx * 150}ms` }}>
-                <div className="relative h-72 overflow-hidden mb-6 rounded-2xl">
-                  <img src={story.img} alt={story.title} loading="lazy" className="w-full h-full object-cover transition-transform duration-[1.5s] group-hover:scale-105" />
-                </div>
-                <h3 className="font-bold tracking-widest uppercase text-sm md:text-base text-gray-800 group-hover:text-[#B85C38] transition-colors leading-relaxed">{story.title}</h3>
+      {/* Values */}
+      <section className="bg-[#15422C] text-[#FBF9F4] py-24 md:py-32">
+        <div className={wrap}>
+          <h2 className={h2}>A tradition, carried forward.</h2>
+          <p className="mt-6 max-w-2xl text-lg leading-relaxed text-white/85">
+            Travel is not simply about showing people where to go. It is about making them feel welcome, sharing our stories and helping them discover the real Ethiopia.
+          </p>
+          <div className="mt-12 border-y border-[#D97706]/60 py-8 text-center">
+            <h3 className="text-2xl">The Essence of GORA (ጎራ)</h3>
+            <p className="mt-3 max-w-2xl mx-auto text-lg">An open door, an unhurried invitation, and authentic Ethiopian hospitality. Welcoming travelers not merely as visitors, but as honored guests.</p>
+          </div>
+          <dl className="mt-12">
+            {values.map(([title, text]) => (
+              <div key={title} className="grid md:grid-cols-2 gap-3 py-8 border-t border-white/20">
+                <dt className="serif text-3xl md:text-4xl">{title}</dt>
+                <dd className="text-lg text-white/80 max-w-lg">{text}</dd>
               </div>
             ))}
-          </div>
+          </dl>
         </div>
       </section>
 
-      {/* 8. TESTIMONIALS */}
-      <section className="py-32 bg-[#FDFBF7] px-4 md:px-8 border-t border-gray-200">
-        <div className="max-w-5xl mx-auto text-center scroll-reveal opacity-0 translate-y-12 transition-all duration-1000">
-          <Star className="w-10 h-10 mx-auto mb-10 text-[#B85C38]" />
-          <h2 className="text-4xl md:text-5xl font-serif text-[#1A1A1A] mb-12 leading-relaxed">
-            "We were looking for an authentic experience, not a pre-packaged tour. The attention to detail and local knowledge provided was beyond our expectations."
-          </h2>
-          <div className="text-xs font-bold tracking-[0.2em] uppercase text-gray-500">Sarah & James, UK</div>
+      {/* Launch cards */}
+      <section className={`${wrap} py-24 md:py-32`}>
+        <h2 className={`${h2} text-[#15422C] mb-12`}>Choose your way in</h2>
+        <div className="grid md:grid-cols-3 gap-8">
+          {launchCards.map((c, i) => (
+            <Link key={c.title} to="/tours" className="group block">
+              <Frame src={CDN + c.image}><p className="text-sm">{c.caption}</p></Frame>
+              <h3 className="mt-4 text-lg uppercase tracking-wide">0{i + 1} • {c.title}</h3>
+            </Link>
+          ))}
         </div>
       </section>
 
-      {/* 9. FINAL BOOKING SECTION */}
-      <section className="relative h-[70vh] w-full flex items-center justify-center overflow-hidden">
-        <div className="absolute inset-0">
-          <img src="https://res.cloudinary.com/dw1ohipim/image/upload/f_auto,q_auto,w_1600/v1789842587/tdxfdqwvdwbuzh3uuus6.jpg" alt="Plan Your Trip" loading="lazy" className="w-full h-full object-cover brightness-[0.40]" />
-        </div>
-        <div className="relative z-10 text-center px-4 scroll-reveal opacity-0 translate-y-12 transition-all duration-1000">
-          <span className="text-xs font-bold tracking-[0.3em] text-[#B85C38] block mb-6 uppercase">Begin Your Adventure</span>
-          <h2 className="text-5xl md:text-7xl font-serif text-white mb-8">READY TO DISCOVER ETHIOPIA?</h2>
-          <p className="text-white/80 mb-12 max-w-xl mx-auto text-lg font-light">Tell us what you want to experience. We'll help create the journey.</p>
-          <button onClick={onOpenBooking} className="px-12 py-5 bg-white text-black text-xs font-bold tracking-widest uppercase hover:bg-gray-200 transition-colors shadow-2xl rounded-sm">
-            Book Journey
-          </button>
+      {/* Destinations */}
+      <section className={`${wrap} pb-24 md:pb-32`}>
+        <h2 className={`${h2} text-[#15422C] mb-12`}>Places that stay with you</h2>
+        <Placeholder items={destinations} empty="New destinations are on the way." />
+        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
+          {destinations?.map((d) => (
+            <Link key={d.id} to={`/destinations/${d.id}`} className="group block">
+              <Frame src={d.image}><h3 className="text-2xl">{d.name}</h3></Frame>
+            </Link>
+          ))}
         </div>
       </section>
 
-      {/* Global Styles for Animations */}
-      <style dangerouslySetInnerHTML={{__html: `@keyframes heroZoom { from { transform: scale(1); } to { transform: scale(1.1); } } .animate-hero-zoom { animation: heroZoom 10s ease-out forwards; } @keyframes slideUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } } .animate-slide-up { animation: slideUp 1s cubic-bezier(0.16, 1, 0.3, 1) forwards; opacity: 0; } @keyframes progressFill { from { width: 0%; } to { width: 100%; } } .animate-progress-fill { animation: progressFill 6s linear forwards; }`}} />
+      {/* Tours */}
+      <section className={`${wrap} pb-24 md:pb-32`}>
+        <div className="flex flex-wrap items-end justify-between gap-6 mb-12">
+          <h2 className={`${h2} text-[#15422C]`}>Curated journeys</h2>
+          <Link to="/tours" className="font-semibold text-[#B24A22] underline underline-offset-8">View all journeys</Link>
+        </div>
+        <Placeholder items={tours} empty="No journeys are listed yet. Tell us what you have in mind and we’ll plan it with you." />
+        <div className="grid md:grid-cols-2 gap-8">
+          {tours?.map((t) => (
+            <Link key={t.id} to={`/tours/${t.id}`} className="group block">
+              <Frame src={t.image}>
+                <h3 className="text-2xl">{t.title}</h3>
+                <p className="mt-1 text-sm">{t.daysCount || 1} {(t.daysCount || 1) === 1 ? 'day' : 'days'} • {t.route || 'Ethiopia'}</p>
+              </Frame>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      {/* Closing */}
+      <section className="bg-[#B24A22] text-[#FBF9F4] text-center py-24 md:py-32 px-5">
+        <h2 className="text-4xl md:text-6xl leading-[1.2]">Come as a traveler.<br />Feel at home.<br />Leave with a story.</h2>
+        <button onClick={onOpenBooking} className={`${btn} mt-10 bg-[#FBF9F4] text-[#15422C] hover:bg-white`}>Plan your journey</button>
+        <Lockup className="w-44 mx-auto mt-16" />
+        <p className="mt-4 font-semibold">goraethiopia.com</p>
+      </section>
+
+      <style>{`
+        @import url('https://fonts.googleapis.com/css2?family=Figtree:wght@400;600&family=Lora:wght@400;500&display=swap');
+        .gora { font-family: Figtree, system-ui, sans-serif; }
+        .gora h1, .gora h2, .gora h3, .gora .serif { font-family: Lora, Georgia, serif; }
+        .gora a:focus-visible, .gora button:focus-visible { outline: 3px solid #D97706; outline-offset: 3px; }
+        .door { position: absolute; top: 0; bottom: 0; width: 50%; z-index: 20; background: #15422C; pointer-events: none; box-shadow: inset 0 0 0 24px #15422C, inset 0 0 0 25px #D97706; }
+        .door-left { left: 0; transform-origin: left; animation: openLeft 1.8s .3s cubic-bezier(.7,0,.2,1) forwards; }
+        .door-right { right: 0; transform-origin: right; animation: openRight 1.8s .3s cubic-bezier(.7,0,.2,1) forwards; }
+        @keyframes openLeft { to { transform: rotateY(-105deg); visibility: hidden; } }
+        @keyframes openRight { to { transform: rotateY(105deg); visibility: hidden; } }
+        @media (prefers-reduced-motion: reduce) { .door { display: none; } }
+      `}</style>
     </div>
   );
 };

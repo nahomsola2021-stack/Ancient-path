@@ -111,7 +111,7 @@ export const JournalDetailPage: React.FC = () => {
           <img src={article.author?.avatar || 'https://via.placeholder.com/32'} alt="Author" className="w-12 h-12 rounded-full object-cover border-2 border-[#B8955A]" />
           <div>
             <span className="font-serif font-semibold text-sm text-[#173C35] block">{article.author?.name || 'Admin'}</span>
-            <span className="text-xs text-[#252525]/60">{article.author?.role || 'Ancient Path Ethiopia'}</span>
+            <span className="text-xs text-[#252525]/60">{article.author?.role || 'GORA Ethiopia'}</span>
           </div>
         </div>
       </div>

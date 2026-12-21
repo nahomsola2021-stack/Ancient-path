@@ -75,11 +75,11 @@ export const Navbar = ({
             className="absolute left-4 lg:left-8 top-1/2 -translate-y-1/2 transition-all duration-500 z-50 focus:outline-none"
           >
             <img 
-              src="/logo.svg" 
-              alt="Ancient Path Ethiopia" 
+              src="/gora-logo.png" 
+              alt="GORA Ethiopia Travel & Experiences" 
               className={`object-contain transition-all duration-500 transform origin-left ${
                 isTransparent 
-                  ? 'h-20 lg:h-[110px] drop-shadow-[0_10px_20px_rgba(0,0,0,0.6)] translate-y-6 lg:translate-y-8'
+                  ? 'h-14 lg:h-16 drop-shadow-[0_10px_20px_rgba(0,0,0,0.45)] translate-y-4 lg:translate-y-5'
                   : 'h-10 lg:h-12 drop-shadow-none translate-y-0'
 }`}
                 loading="lazy"

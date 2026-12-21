@@ -3,4 +3,4 @@ Allow: /
 Disallow: /dashboard/
 Disallow: /login/
 
-Sitemap: https://ancientpathethiopia.com/sitemap.xml
+Sitemap: https://goraethiopia.com/sitemap.xml

@@ -10,7 +10,7 @@ export const AboutPage: React.FC = () => {
   const navigate = useNavigate();
   const pageRef = useRef<HTMLDivElement>(null);
 
-  const ancientPathWay = [
+  const goraWay = [
     { number: '01', title: 'Meaningful', tagline: 'Beyond sightseeing', description: 'Understand the stories, people, living faith, and cultural context behind every landmark and quiet valley.', icon: Heart },
     { number: '02', title: 'Local', tagline: 'Rooted relationships', description: 'Experience Ethiopia through resident knowledge, village hosts, and authentic community perspectives.', icon: MapPin },
     { number: '03', title: 'Personal', tagline: 'Your distinct rhythm', description: 'We listen first, tailoring the pacing, focus, and accommodation to match your distinct curiosity.', icon: Sparkles },
@@ -42,8 +42,8 @@ export const AboutPage: React.FC = () => {
   return (
     <div ref={pageRef} className="min-h-screen bg-[#FDFBF7] text-[#1A1A1A] font-sans overflow-hidden">
       <SEO 
-        title="About Ancient Path | Ethiopian Travel Agency"
-        description="Ancient Path is a leading Ethiopian travel agency built around a simple belief: the best journeys are created by people who care deeply about the details."
+        title="About GORA | Ethiopian Travel Agency"
+        description="GORA Ethiopia is an Ethiopian travel company built around a simple belief: the best journeys are created by people who care deeply about the details."
         keywords="ethiopian travel agency, ethiopia tours, ethiopia travel experts"
       />
       
@@ -57,7 +57,7 @@ export const AboutPage: React.FC = () => {
         <div className="max-w-[1400px] mx-auto px-4 md:px-8 relative z-10 w-full">
           <Breadcrumbs items={[{ label: 'About Us' }]} className="mb-8 text-white/70" />
           <span className="text-xs font-bold uppercase tracking-[0.3em] text-[#E8D8BD] block mb-4 drop-shadow-md">
-            THE PEOPLE BEHIND ANCIENT PATH
+            THE PEOPLE BEHIND GORA
           </span>
           <h1 className="font-serif text-5xl md:text-7xl lg:text-8xl font-normal text-white tracking-tight leading-none mb-6 drop-shadow-lg max-w-4xl">
             A Way of Traveling Built for Deep Connection.
@@ -78,7 +78,7 @@ export const AboutPage: React.FC = () => {
             </h2>
             <div className="space-y-8 text-xl text-gray-500 font-light leading-relaxed">
               <p>
-                As a leading <strong>Ethiopian travel agency</strong>, Ancient Path is built around a simple belief: the best journeys are created by people who care deeply about the place, the details and the people travelling through it. Abenezer is the person behind Ancient Path.
+                As a leading <strong>Ethiopian travel agency</strong>, GORA is built around a simple belief: the best journeys are created by people who care deeply about the place, the details and the people travelling through it. Abenezer is the person behind GORA.
               </p>
               <p>
                 His work begins with curiosity: a desire to look beyond the famous places and understand what makes a journey meaningful. With years of experience working directly with international travellers in Ethiopia, he brings together the practical side of travel with a strong interest in people, history, culture and everyday life.
@@ -104,7 +104,7 @@ export const AboutPage: React.FC = () => {
         <div className="max-w-[1400px] mx-auto px-4 md:px-8 relative z-10">
           <div className="mb-20 text-center lg:text-left scroll-reveal opacity-0 translate-y-12 transition-all duration-1000">
             <span className="text-xs font-bold uppercase tracking-[0.25em] text-[#B85C38] block mb-4">OUR APPROACH</span>
-            <h2 className="font-serif text-5xl md:text-6xl text-[#1A1A1A] mb-6">The Ancient Path Way</h2>
+            <h2 className="font-serif text-5xl md:text-6xl text-[#1A1A1A] mb-6">The GORA Way</h2>
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-16 lg:gap-24 items-center">
@@ -116,7 +116,7 @@ export const AboutPage: React.FC = () => {
             </div>
 
             <div className="lg:col-span-7 space-y-5 relative z-10">
-              {ancientPathWay.map((point, idx) => {
+              {goraWay.map((point, idx) => {
                 const Icon = point.icon;
                 return (
                   <div key={point.number} className="group bg-white rounded-2xl p-6 flex items-center gap-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] hover:shadow-[0_8px_30px_rgb(0,0,0,0.08)] border border-gray-50 transition-all cursor-default scroll-reveal opacity-0 translate-y-12 duration-1000" style={{ transitionDelay: `${(idx % 5) * 100}ms` }}>
@@ -148,7 +148,7 @@ export const AboutPage: React.FC = () => {
               <span className="text-xs font-bold uppercase tracking-[0.25em] text-[#B85C38] block mb-4">ONE TEAM, ONE RESULT</span>
               <h2 className="font-serif text-5xl md:text-6xl text-[#1A1A1A] mb-6">The Core Team</h2>
               <p className="text-lg text-gray-500 font-light leading-relaxed max-w-2xl">
-                Ancient Path is powered by a small, proactive team that works closely together, without rigid hierarchy or unnecessary layers. Different strengths, one shared responsibility: making every journey better.
+                GORA is powered by a small, proactive team that works closely together, without rigid hierarchy or unnecessary layers. Different strengths, one shared responsibility: making every journey better.
               </p>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8 scroll-reveal opacity-0 translate-y-12 transition-all duration-1000 delay-200">
@@ -164,7 +164,7 @@ export const AboutPage: React.FC = () => {
 
           <div className="lg:col-span-5 scroll-reveal opacity-0 translate-y-12 transition-all duration-1000 delay-300">
             <div className="w-full h-[500px] md:h-[600px] rounded-[2rem] overflow-hidden shadow-2xl relative">
-              <img src="https://res.cloudinary.com/dw1ohipim/image/upload/f_auto,q_auto,w_1600/v1789940162/ws8doeqfv9zvxnqw3h8e.jpg" alt="The Ancient Path team at work" className="w-full h-full object-cover" />
+              <img src="https://res.cloudinary.com/dw1ohipim/image/upload/f_auto,q_auto,w_1600/v1789940162/ws8doeqfv9zvxnqw3h8e.jpg" alt="The GORA team at work" className="w-full h-full object-cover" />
             </div>
           </div>
         </div>

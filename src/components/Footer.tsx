@@ -13,9 +13,9 @@ export const Footer = () => {
           <div className="lg:col-span-4 space-y-4">
             <Link to="/" className="inline-block focus:outline-none mb-2">
 <img 
-                src="/logo.svg" 
-                alt="Ancient Path Ethiopia" 
-                className="h-12 sm:h-30 w-auto object-contain"
+                src="/gora-logo.png" 
+                alt="GORA Ethiopia Travel & Experiences" 
+                className="h-16 sm:h-20 w-auto object-contain rounded-sm"
                 loading="lazy"
               />
             </Link>
@@ -100,7 +100,7 @@ export const Footer = () => {
         {/* Bottom Legal Bar */}
         <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-[#E8D8BD]/70 uppercase tracking-widest font-semibold">
           <div>
-            © {new Date().getFullYear()} Ancient Path Ethiopia. All rights reserved.
+            © {new Date().getFullYear()} GORA Ethiopia Travel & Experiences. All rights reserved.
           </div>
           <div>
             Thoughtfully crafted journeys across Ethiopia

@@ -1,7 +1,7 @@
-# Ancient Path Ethiopia
+# GORA Ethiopia
 > Premier Ethiopian Travel Agency based in Addis Ababa
 
-Ancient Path Ethiopia offers bespoke historical expeditions, cultural journeys, and African safari tours across the Horn of Africa.
+GORA Ethiopia Travel & Experiences offers bespoke historical expeditions, cultural journeys, and African safari tours across the Horn of Africa.
 
 ## Site Structure
 - [Tours](/tours): Curated travel packages and itineraries.

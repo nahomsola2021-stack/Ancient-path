@@ -30,7 +30,7 @@ export const FaqSection = () => {
             Frequently Asked Questions
           </h2>
           <p className="text-sm text-[#252525]/80 leading-relaxed">
-            Everything you need to know about traveling with Ancient Path, booking terms, flexibility, and country details.
+            Everything you need to know about traveling with GORA, booking terms, flexibility, and country details.
           </p>
         </div>
 

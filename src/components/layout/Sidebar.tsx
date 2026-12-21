@@ -55,7 +55,7 @@ export function Sidebar({ activeTab, onNavigate, counts, onLogout }: SidebarProp
         <div className="h-20 flex items-center px-6 border-b border-[#264b42]">
           <div className="flex items-center gap-3 flex-col items-start">
             <span className="text-[#cc6548] font-bold text-xl tracking-wide uppercase">
-              Ancient Path
+              GORA Ethiopia
             </span>
             <span className="text-[#9ca3af] text-xs font-semibold tracking-widest">CONSOLE</span>
           </div>
@@ -98,8 +98,8 @@ export function Sidebar({ activeTab, onNavigate, counts, onLogout }: SidebarProp
           <p className="text-xs text-[#9ca3af]">ADMIN ACCOUNT</p>
           <p className="text-sm font-medium truncate">
             {typeof window !== 'undefined'
-              ? (JSON.parse(localStorage.getItem('ap_admin_email') || '"admin@ancientpathethiopia.com"'))
-              : 'admin@ancientpathethiopia.com'}
+              ? (JSON.parse(localStorage.getItem('ap_admin_email') || '"admin@goraethiopia.com"'))
+              : 'admin@goraethiopia.com'}
           </p>
         </div>
         <button

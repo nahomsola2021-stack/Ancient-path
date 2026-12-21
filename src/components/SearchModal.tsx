@@ -174,7 +174,7 @@ export const SearchModal = ({
         {/* Modal Footer */}
         <div className="p-3 bg-white border-t border-[#E8D8BD] text-[11px] text-[#252525]/60 flex items-center justify-between">
           <span>Press ESC or click anywhere to exit</span>
-          <span className="text-[#173C35] font-bold">Ancient Path Ethiopia</span>
+          <span className="text-[#173C35] font-bold">GORA Ethiopia</span>
         </div>
 
       </div>

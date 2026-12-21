@@ -49,7 +49,7 @@ export const ContactPage: React.FC = () => {
   };
 
   const handleWhatsAppClick = () => {
-    const text = encodeURIComponent("Hello Ancient Path team, I would like to inquire about planning a trip to Ethiopia.");
+    const text = encodeURIComponent("Hello GORA team, I would like to inquire about planning a trip to Ethiopia.");
     window.open(`https://wa.me/251912041252?text=${text}`, '_blank', 'noopener,noreferrer');
   };
 

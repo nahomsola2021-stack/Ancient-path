@@ -12,17 +12,21 @@ interface SEOProps {
 export const SEO: React.FC<SEOProps> = ({ 
   title, 
   description, 
-  keywords = "ethiopia travel, tours, ancient path, african safari, ethiopian travel agency", 
-  url = "https://ancientpathethiopia.com",
-  image = "https://ancientpathethiopia.com/og-image.jpg" // Default fallback image for social media sharing
+  keywords = "GORA Ethiopia, Ethiopia travel, tours, african safari, Ethiopian travel experiences", 
+  url = "https://goraethiopia.com",
+  image = "https://goraethiopia.com/gora-logo.png"
 }) => {
   // Automatically appends your brand name to the end of every page title
-  const siteTitle = title.includes('Ancient Path') ? title : `${title} | Ancient Path Ethiopia`;
+  const siteTitle = title.includes('GORA') ? title : `${title} | GORA Ethiopia`;
+  const canonicalUrl = typeof window !== 'undefined'
+    ? `${url.replace(/\/$/, '')}${window.location.pathname === '/' ? '/' : window.location.pathname}`
+    : url;
 
   return (
     <Helmet>
       {/* Standard Metadata */}
       <title>{siteTitle}</title>
+      <link rel="canonical" href={canonicalUrl} />
       <meta name="description" content={description} />
       <meta name="keywords" content={keywords} />
 

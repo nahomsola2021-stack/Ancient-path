@@ -37,7 +37,7 @@ export function Login() {
               <Lock className="w-6 h-6 text-white" />
             </div>
           </div>
-          <h1 className="text-3xl font-bold text-white tracking-wide">Ancient Path</h1>
+          <h1 className="text-3xl font-bold text-white tracking-wide">GORA Ethiopia</h1>
           <p className="text-[#9ca3af] text-sm tracking-widest uppercase mt-1">Admin Console</p>
         </div>
 
@@ -62,7 +62,7 @@ export function Login() {
                 onChange={(e) => setEmail(e.target.value)}
                 required
                 className="w-full bg-[#0f211d] border border-[#264b42] rounded-lg px-4 py-3 text-white placeholder-[#9ca3af] focus:outline-none focus:border-[#cc6548] focus:ring-1 focus:ring-[#cc6548] transition-all"
-                placeholder="admin@ancientpathethiopia.com"
+                placeholder="admin@goraethiopia.com"
               />
             </div>
 
